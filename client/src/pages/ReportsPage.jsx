@@ -1,33 +1,39 @@
 import { useEffect, useState } from "react";
-import { getAttendanceByDate } from "../services/api";
+import { getAttendanceByDate, getSubjects } from "../services/api";
 
 export default function ReportsPage() {
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [subjects, setSubjects] = useState([]);
+  const [selectedSubjectId, setSelectedSubjectId] = useState("");
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLoading(true);
-    getAttendanceByDate(date).then((res) => {
-      setRecords(res.data.records);
+    Promise.all([getAttendanceByDate(date, selectedSubjectId), getSubjects()]).then(([attendanceRes, subjectsRes]) => {
+      setSubjects(subjectsRes.data);
+      setRecords(attendanceRes.data.records);
       setLoading(false);
     });
-  }, [date]);
+  }, [date, selectedSubjectId]);
+
+  const subjectLabel =
+    subjects.find((subject) => subject._id === selectedSubjectId)?.name || "All subjects";
 
   const presentCount = records.filter((r) => r.status === "Present").length;
   const total = records.length;
   const percentage = total ? ((presentCount / total) * 100).toFixed(1) : "0.0";
 
   const exportCSV = () => {
-    const header = "Roll No,Name,Date,Status\n";
+    const header = "Roll No,Name,Subject,Date,Status\n";
     const rows = records
-      .map((r) => `${r.studentId.rollNo},${r.studentId.name},${r.date},${r.status}`)
+      .map((r) => `${r.studentId.rollNo},${r.studentId.name},${r.subjectId?.code || ""},${r.date},${r.status}`)
       .join("\n");
     const blob = new Blob([header + rows], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `attendance-${date}.csv`;
+    a.download = `attendance-${date}-${selectedSubjectId || "all"}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -36,13 +42,25 @@ export default function ReportsPage() {
     <div className="p-6 max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <h1 className="text-2xl font-bold">Attendance Report</h1>
-        <div className="flex gap-2 items-center">
+        <div className="flex gap-2 items-center flex-wrap">
           <input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
             className="border rounded px-3 py-2"
           />
+          <select
+            value={selectedSubjectId}
+            onChange={(e) => setSelectedSubjectId(e.target.value)}
+            className="border rounded px-3 py-2 min-w-[280px]"
+          >
+            <option value="">All subjects</option>
+            {subjects.map((subject) => (
+              <option key={subject._id} value={subject._id}>
+                {subject.code} - {subject.name}
+              </option>
+            ))}
+          </select>
           <button
             onClick={exportCSV}
             disabled={!records.length}
@@ -54,7 +72,7 @@ export default function ReportsPage() {
       </div>
 
       <div className="bg-indigo-50 text-indigo-800 px-4 py-3 rounded mb-4 text-sm">
-        {total} marked · {presentCount} present · Attendance rate: {percentage}%
+        {subjectLabel} · {total} marked · {presentCount} present · Attendance rate: {percentage}%
       </div>
 
       <div className="bg-white shadow rounded-lg overflow-hidden">
@@ -63,6 +81,7 @@ export default function ReportsPage() {
             <tr>
               <th className="px-4 py-3">Roll No</th>
               <th className="px-4 py-3">Name</th>
+              <th className="px-4 py-3">Subject</th>
               <th className="px-4 py-3">Date</th>
               <th className="px-4 py-3">Status</th>
             </tr>
@@ -70,14 +89,14 @@ export default function ReportsPage() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="4" className="px-4 py-4 text-center text-gray-400">
+                <td colSpan="5" className="px-4 py-4 text-center text-gray-400">
                   Loading...
                 </td>
               </tr>
             ) : records.length === 0 ? (
               <tr>
-                <td colSpan="4" className="px-4 py-4 text-center text-gray-400">
-                  No attendance marked for this date.
+                <td colSpan="5" className="px-4 py-4 text-center text-gray-400">
+                  No attendance marked for this subject and date.
                 </td>
               </tr>
             ) : (
@@ -85,6 +104,7 @@ export default function ReportsPage() {
                 <tr key={r._id} className="border-t">
                   <td className="px-4 py-3">{r.studentId.rollNo}</td>
                   <td className="px-4 py-3">{r.studentId.name}</td>
+                  <td className="px-4 py-3">{r.subjectId?.code || "-"}</td>
                   <td className="px-4 py-3">{r.date}</td>
                   <td className="px-4 py-3">
                     <span

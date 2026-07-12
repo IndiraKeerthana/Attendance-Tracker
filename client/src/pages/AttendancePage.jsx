@@ -1,19 +1,35 @@
 import { useEffect, useState } from "react";
-import { getStudents, markAttendance, getAttendanceByDate } from "../services/api";
+import { getStudents, markAttendance, getAttendanceByDate, getTimetable, getSubjects } from "../services/api";
+
+const getDayName = (dateString) =>
+  new Date(`${dateString}T00:00:00`).toLocaleDateString("en-US", { weekday: "long" });
 
 export default function AttendancePage() {
   const [students, setStudents] = useState([]);
   const [statusMap, setStatusMap] = useState({});
+  const [subjects, setSubjects] = useState([]);
+  const [timetable, setTimetable] = useState([]);
+  const [selectedSubjectId, setSelectedSubjectId] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [savingId, setSavingId] = useState(null);
   const [message, setMessage] = useState("");
+  const dayName = getDayName(date);
 
   const loadData = async () => {
-    const [studentsRes, attendanceRes] = await Promise.all([
+    const [studentsRes, attendanceRes, subjectsRes, timetableRes] = await Promise.all([
       getStudents(),
-      getAttendanceByDate(date),
+      getAttendanceByDate(date, selectedSubjectId),
+      getSubjects(),
+      getTimetable(dayName),
     ]);
     setStudents(studentsRes.data);
+    setSubjects(subjectsRes.data);
+    setTimetable(timetableRes.data.timetable || []);
+
+    const availableSubjectIds = (timetableRes.data.timetable || []).map((entry) => entry.subject?._id).filter(Boolean);
+    if (!selectedSubjectId && availableSubjectIds.length > 0) {
+      setSelectedSubjectId(availableSubjectIds[0]);
+    }
 
     const map = {};
     attendanceRes.data.records.forEach((r) => {
@@ -24,12 +40,19 @@ export default function AttendancePage() {
 
   useEffect(() => {
     loadData();
-  }, [date]);
+  }, [date, selectedSubjectId]);
+
+  useEffect(() => {
+    const firstTimetableSubjectId = timetable[0]?.subject?._id || "";
+    if (!selectedSubjectId && firstTimetableSubjectId) {
+      setSelectedSubjectId(firstTimetableSubjectId);
+    }
+  }, [timetable, selectedSubjectId]);
 
   const handleMark = async (studentId, status) => {
     setSavingId(studentId);
     try {
-      await markAttendance(studentId, date, status);
+      await markAttendance(studentId, date, status, selectedSubjectId);
       setStatusMap((prev) => ({ ...prev, [studentId]: status }));
       setMessage(`Marked ${status} for ${date}`);
       setTimeout(() => setMessage(""), 2000);
@@ -41,13 +64,36 @@ export default function AttendancePage() {
   return (
     <div className="p-6 max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-        <h1 className="text-2xl font-bold">Mark Attendance</h1>
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          className="border rounded px-3 py-2"
-        />
+        <div>
+          <h1 className="text-2xl font-bold">Mark Attendance</h1>
+          <p className="text-sm text-gray-500">{dayName} timetable</p>
+        </div>
+        <div className="flex gap-2 items-center flex-wrap">
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className="border rounded px-3 py-2"
+          />
+          <select
+            value={selectedSubjectId}
+            onChange={(e) => setSelectedSubjectId(e.target.value)}
+            className="border rounded px-3 py-2 min-w-[280px]"
+          >
+            <option value="">Select subject</option>
+            {timetable.map((entry) => (
+              <option key={entry._id} value={entry.subject?._id || ""}>
+                {entry.period} - {entry.subject?.code} {entry.subject?.name} ({entry.room})
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="bg-indigo-50 text-indigo-800 px-4 py-3 rounded mb-4 text-sm">
+        {selectedSubjectId
+          ? `Marking attendance for ${subjects.find((subject) => subject._id === selectedSubjectId)?.code || "selected subject"}`
+          : "Choose a subject from today's timetable to mark attendance."}
       </div>
 
       {message && (
@@ -55,6 +101,34 @@ export default function AttendancePage() {
           {message}
         </div>
       )}
+
+      <div className="mb-4 bg-white shadow rounded-lg p-4">
+        <h2 className="font-semibold mb-3">Today&apos;s timetable</h2>
+        {timetable.length === 0 ? (
+          <p className="text-sm text-gray-500">No classes are scheduled for {dayName}.</p>
+        ) : (
+          <div className="grid gap-3 md:grid-cols-2">
+            {timetable.map((entry) => (
+              <button
+                key={entry._id}
+                onClick={() => setSelectedSubjectId(entry.subject?._id || "")}
+                className={`text-left border rounded-lg p-3 transition ${
+                  selectedSubjectId === entry.subject?._id
+                    ? "border-indigo-600 bg-indigo-50"
+                    : "hover:border-indigo-300"
+                }`}
+              >
+                <div className="text-sm font-semibold">
+                  {entry.subject?.code} - {entry.subject?.name}
+                </div>
+                <div className="text-xs text-gray-500 mt-1">
+                  {entry.period} · {entry.room}
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       <div className="bg-white shadow rounded-lg overflow-hidden">
         <table className="w-full text-left text-sm">
@@ -88,14 +162,14 @@ export default function AttendancePage() {
                 </td>
                 <td className="px-4 py-3 flex gap-2">
                   <button
-                    disabled={savingId === s._id}
+                    disabled={savingId === s._id || !selectedSubjectId}
                     onClick={() => handleMark(s._id, "Present")}
                     className="bg-green-600 text-white px-3 py-1 rounded text-xs hover:bg-green-700 disabled:opacity-50"
                   >
                     Present
                   </button>
                   <button
-                    disabled={savingId === s._id}
+                    disabled={savingId === s._id || !selectedSubjectId}
                     onClick={() => handleMark(s._id, "Absent")}
                     className="bg-red-600 text-white px-3 py-1 rounded text-xs hover:bg-red-700 disabled:opacity-50"
                   >

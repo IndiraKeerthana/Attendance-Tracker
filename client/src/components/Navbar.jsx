@@ -19,6 +19,7 @@ export default function Navbar() {
         {faculty && (
           <>
             <Link to="/dashboard" className="hover:underline">Dashboard</Link>
+            <Link to="/timetable" className="hover:underline">Timetable</Link>
             <Link to="/students" className="hover:underline">Students</Link>
             <Link to="/attendance" className="hover:underline">Mark Attendance</Link>
             <Link to="/reports" className="hover:underline">Reports</Link>

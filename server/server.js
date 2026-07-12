@@ -5,6 +5,7 @@ const connectDB = require("./config/db");
 
 const authRoutes = require("./routes/authRoutes");
 const studentRoutes = require("./routes/studentRoutes");
+const subjectRoutes = require("./routes/subjectRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
 
 const app = express();
@@ -18,6 +19,7 @@ app.get("/", (req, res) => res.json({ status: "Attendance System API running" })
 
 app.use("/faculty", authRoutes);
 app.use("/students", studentRoutes);
+app.use("/subjects", subjectRoutes);
 app.use("/attendance", attendanceRoutes);
 
 const PORT = process.env.PORT || 5000;

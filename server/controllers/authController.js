@@ -1,6 +1,6 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const Faculty = require("../models/Faculty");
+const { findFacultyByEmail } = require("../config/store");
 
 exports.login = async (req, res) => {
   try {
@@ -9,7 +9,7 @@ exports.login = async (req, res) => {
       return res.status(400).json({ message: "Email and password are required" });
     }
 
-    const faculty = await Faculty.findOne({ email });
+    const faculty = await findFacultyByEmail(email);
     if (!faculty) {
       return res.status(401).json({ message: "Invalid credentials" });
     }

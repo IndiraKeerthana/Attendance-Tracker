@@ -18,11 +18,20 @@ export const loginFaculty = (email, password) =>
 export const getStudents = (search = "") =>
   api.get(`/students${search ? `?search=${encodeURIComponent(search)}` : ""}`);
 
-export const markAttendance = (studentId, date, status) =>
-  api.post("/attendance", { studentId, date, status });
+export const getSubjects = () => api.get("/subjects");
 
-export const getAttendanceByDate = (date) =>
-  api.get(`/attendance${date ? `?date=${date}` : ""}`);
+export const getTimetable = (day = "") =>
+  api.get(`/subjects/timetable${day ? `?day=${encodeURIComponent(day)}` : ""}`);
+
+export const markAttendance = (studentId, date, status, subjectId) =>
+  api.post("/attendance", { studentId, subjectId, date, status });
+
+export const getAttendanceByDate = (date, subjectId = "") =>
+  api.get(
+    `/attendance${date ? `?date=${encodeURIComponent(date)}` : ""}${
+      subjectId ? `${date ? "&" : "?"}subjectId=${encodeURIComponent(subjectId)}` : ""
+    }`
+  );
 
 export const getStudentAttendance = (studentId) =>
   api.get(`/attendance/${studentId}`);
