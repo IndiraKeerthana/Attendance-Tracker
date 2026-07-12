@@ -19,8 +19,8 @@ export default function AttendancePage() {
     const [studentsRes, attendanceRes, subjectsRes, timetableRes] = await Promise.all([
       getStudents(),
       getAttendanceByDate(date, selectedSubjectId),
-      getTimetable(dayName),
       getSubjects(),
+      getTimetable(dayName),
     ]);
     setStudents(studentsRes.data);
     setSubjects(subjectsRes.data);
@@ -40,9 +40,13 @@ export default function AttendancePage() {
   const selectedSubject = subjects.find((subject) => subject._id === selectedSubjectId) || null;
   const selectedTimetableEntry = timetable.find((entry) => entry.subject?._id === selectedSubjectId) || null;
 
-  const subjectOptions = timetable.map((entry) => ({
-    id: entry.subject?._id || "",
-    label: `${entry.period} - ${entry.subject?.code} ${entry.subject?.name} (${entry.room})`,
+  const subjectOptions = subjects.map((subject) => ({
+    id: subject._id,
+    label: `${subject.code} - ${subject.name}${
+      timetable.some((entry) => entry.subject?._id === subject._id)
+        ? ` · Scheduled today`
+        : ""
+    }`,
   }));
 
   const handleMark = async (studentId, status) => {
@@ -89,7 +93,7 @@ export default function AttendancePage() {
       <div className="bg-indigo-50 text-indigo-800 px-4 py-3 rounded mb-4 text-sm">
         {selectedSubjectId
           ? `Marking attendance for ${selectedSubject?.code || "selected subject"}${selectedTimetableEntry ? ` in ${selectedTimetableEntry.room}` : ""}`
-          : `Choose a subject from ${dayName}'s timetable to mark attendance.`}
+          : `Choose any subject to mark attendance. ${dayName}'s timetable is shown below for reference.`}
       </div>
 
       {message && (
