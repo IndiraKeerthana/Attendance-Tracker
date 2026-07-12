@@ -19,17 +19,12 @@ export default function AttendancePage() {
     const [studentsRes, attendanceRes, subjectsRes, timetableRes] = await Promise.all([
       getStudents(),
       getAttendanceByDate(date, selectedSubjectId),
-      getSubjects(),
       getTimetable(dayName),
+      getSubjects(),
     ]);
     setStudents(studentsRes.data);
     setSubjects(subjectsRes.data);
     setTimetable(timetableRes.data.timetable || []);
-
-    const availableSubjectIds = (timetableRes.data.timetable || []).map((entry) => entry.subject?._id).filter(Boolean);
-    if (!selectedSubjectId && availableSubjectIds.length > 0) {
-      setSelectedSubjectId(availableSubjectIds[0]);
-    }
 
     const map = {};
     attendanceRes.data.records.forEach((r) => {
@@ -42,12 +37,13 @@ export default function AttendancePage() {
     loadData();
   }, [date, selectedSubjectId]);
 
-  useEffect(() => {
-    const firstTimetableSubjectId = timetable[0]?.subject?._id || "";
-    if (!selectedSubjectId && firstTimetableSubjectId) {
-      setSelectedSubjectId(firstTimetableSubjectId);
-    }
-  }, [timetable, selectedSubjectId]);
+  const selectedSubject = subjects.find((subject) => subject._id === selectedSubjectId) || null;
+  const selectedTimetableEntry = timetable.find((entry) => entry.subject?._id === selectedSubjectId) || null;
+
+  const subjectOptions = timetable.map((entry) => ({
+    id: entry.subject?._id || "",
+    label: `${entry.period} - ${entry.subject?.code} ${entry.subject?.name} (${entry.room})`,
+  }));
 
   const handleMark = async (studentId, status) => {
     setSavingId(studentId);
@@ -81,9 +77,9 @@ export default function AttendancePage() {
             className="border rounded px-3 py-2 min-w-[280px]"
           >
             <option value="">Select subject</option>
-            {timetable.map((entry) => (
-              <option key={entry._id} value={entry.subject?._id || ""}>
-                {entry.period} - {entry.subject?.code} {entry.subject?.name} ({entry.room})
+            {subjectOptions.map((entry) => (
+              <option key={entry.id || entry.label} value={entry.id}>
+                {entry.label}
               </option>
             ))}
           </select>
@@ -92,8 +88,8 @@ export default function AttendancePage() {
 
       <div className="bg-indigo-50 text-indigo-800 px-4 py-3 rounded mb-4 text-sm">
         {selectedSubjectId
-          ? `Marking attendance for ${subjects.find((subject) => subject._id === selectedSubjectId)?.code || "selected subject"}`
-          : "Choose a subject from today's timetable to mark attendance."}
+          ? `Marking attendance for ${selectedSubject?.code || "selected subject"}${selectedTimetableEntry ? ` in ${selectedTimetableEntry.room}` : ""}`
+          : `Choose a subject from ${dayName}'s timetable to mark attendance.`}
       </div>
 
       {message && (
@@ -123,6 +119,9 @@ export default function AttendancePage() {
                 </div>
                 <div className="text-xs text-gray-500 mt-1">
                   {entry.period} · {entry.room}
+                </div>
+                <div className="text-xs text-gray-500 mt-1">
+                  Tap to choose this class for attendance
                 </div>
               </button>
             ))}

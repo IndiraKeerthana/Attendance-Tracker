@@ -75,6 +75,10 @@ export default function ReportsPage() {
         {subjectLabel} · {total} marked · {presentCount} present · Attendance rate: {percentage}%
       </div>
 
+      <div className="mb-4 text-sm text-gray-500">
+        Use the subject dropdown to narrow reports to one class. Leave it on All subjects to review the full day.
+      </div>
+
       <div className="bg-white shadow rounded-lg overflow-hidden">
         <table className="w-full text-left text-sm">
           <thead className="bg-gray-100 text-gray-600">
