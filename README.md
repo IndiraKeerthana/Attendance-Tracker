@@ -1,64 +1,91 @@
 # Student Attendance System (MVP)
 
-A minimal full-stack attendance app: React (Vite) + Tailwind on the frontend,
-Node/Express + MongoDB on the backend. Faculty logs in, marks attendance
-for preloaded students, and views reports. No QR scanning, no student login —
-by design, to keep the MVP shippable in a day.
+A lightweight full-stack **Student Attendance Management System** built using **React (Vite)**, **Tailwind CSS**, **Node.js**, **Express.js**, and **MongoDB**.
 
-## Folder structure
+This project was created as a simple MVP focused on helping faculty manage student attendance efficiently. Faculty members can log in, mark attendance for preloaded students, and generate attendance reports. The project intentionally keeps the scope small so it can be built, understood, and extended easily.
 
-```
+## Project Structure
+
+```text
 Attendance-System/
-  server/     -> Express API + MongoDB models
-  client/     -> React (Vite) + Tailwind frontend
+│
+├── server/     # Express API + MongoDB models
+└── client/     # React (Vite) + Tailwind frontend
 ```
 
-## 1. Backend setup
+---
+
+# Backend Setup
 
 ```bash
 cd server
 npm install
 cp .env.example .env
-# edit .env if your MongoDB isn't running locally on the default port
 ```
 
-Make sure MongoDB is running locally (or point MONGO_URI at Atlas).
+Update the `.env` file if your MongoDB instance is not running on the default local configuration.
 
-Seed one faculty account + 10 students:
+Ensure MongoDB is running locally (or replace `MONGO_URI` with your MongoDB Atlas connection string).
+
+### Seed Sample Data
 
 ```bash
 npm run seed
 ```
 
-This creates:
-- Faculty login: `faculty@college.edu` / `faculty123`
-- 10 students with roll numbers 22CS001–22CS010
+This command creates:
 
-Start the API:
+* Faculty Account
+
+  * Email: `faculty@college.edu`
+  * Password: `faculty123`
+
+* 10 Sample Students
+
+  * Roll Numbers: `22CS001` – `22CS010`
+
+### Start the Backend
 
 ```bash
-npm run dev     # nodemon, auto-restarts
-# or
+npm run dev
+```
+
+or
+
+```bash
 npm start
 ```
 
-API runs at `http://localhost:5000`.
+The backend server runs on:
 
-### Endpoints
+```text
+http://localhost:5000
+```
 
-| Method | Route                    | Auth | Description               |
-|--------|---------------------------|------|----------------------------|
-| POST   | /faculty/login            | No   | Faculty login, returns JWT |
-| GET    | /students?search=         | Yes  | List/search students       |
-| GET    | /students/:id             | Yes  | Get one student             |
-| POST   | /attendance                | Yes  | Mark/update attendance      |
-| GET    | /attendance?date=YYYY-MM-DD| Yes  | Report for a date           |
-| GET    | /attendance/:studentId     | Yes  | Full history for a student  |
+---
 
-Send `Authorization: Bearer <token>` on protected routes (Postman: use the
-token returned from `/faculty/login`).
+## API Endpoints
 
-## 2. Frontend setup
+| Method | Route                         | Authentication | Description                  |
+| ------ | ----------------------------- | -------------- | ---------------------------- |
+| POST   | `/faculty/login`              | No             | Faculty login (returns JWT)  |
+| GET    | `/students?search=`           | Yes            | List or search students      |
+| GET    | `/students/:id`               | Yes            | Get student details          |
+| POST   | `/attendance`                 | Yes            | Mark or update attendance    |
+| GET    | `/attendance?date=YYYY-MM-DD` | Yes            | Attendance report for a date |
+| GET    | `/attendance/:studentId`      | Yes            | Complete attendance history  |
+
+Protected routes require:
+
+```text
+Authorization: Bearer <token>
+```
+
+Use the token returned from `/faculty/login`.
+
+---
+
+# Frontend Setup
 
 ```bash
 cd client
@@ -66,30 +93,116 @@ npm install
 npm run dev
 ```
 
-App runs at `http://localhost:5173`. Make sure the backend is running on
-port 5000 (the frontend's `services/api.js` points there).
+The frontend runs on:
 
-## 3. Using the app
+```text
+http://localhost:5173
+```
 
-1. Go to `http://localhost:5173`, click "Faculty Login".
-2. Login with `faculty@college.edu` / `faculty123`.
-3. Dashboard shows total students + today's present/absent counts.
-4. "Students" shows the searchable student list.
-5. "Mark Attendance" — pick a date, click Present/Absent per student
-   (simulates scanning; upserts into MongoDB, so re-marking updates the record).
-6. "Reports" — pick a date, see the attendance table + percentage, export CSV.
+Ensure the backend is running on **port 5000**, since the frontend API configuration points to that server.
 
-## What's intentionally out of scope for today
+---
 
-- QR code scanning (swap in a scanner lib + generate per-student QR codes later)
-- Facial recognition
-- Push notifications
-- Advanced analytics beyond daily percentage
-- Student-facing login (faculty marks attendance on students' behalf for now)
+# Features
 
-## Next steps if you have time
+* Faculty authentication using JWT
+* Student search functionality
+* Mark students as Present or Absent
+* Update attendance records for the same date
+* Daily attendance reports
+* Attendance percentage calculation
+* CSV export support
+* Responsive React frontend
 
-- Add student login + a read-only "my attendance" view
-- Add QR generation per student + a scanner page
-- Add monthly/branch-wise analytics
-- Deploy: backend to Render/Railway, frontend to Vercel/Netlify, DB to Atlas
+---
+
+# How to Use
+
+1. Open `http://localhost:5173`
+2. Select **Faculty Login**
+3. Log in using:
+
+```text
+Email: faculty@college.edu
+Password: faculty123
+```
+
+4. View the dashboard with:
+
+   * Total students
+   * Today's attendance summary
+
+5. Open **Students** to search and view student records.
+
+6. Go to **Mark Attendance**:
+
+   * Select a date
+   * Mark each student as Present or Absent
+   * Existing records for the same day are updated automatically.
+
+7. Open **Reports**:
+
+   * Select a date
+   * View attendance records
+   * Check attendance percentage
+   * Export the report as CSV
+
+---
+
+# Future Improvements
+
+Some features intentionally left out of the MVP include:
+
+* QR Code Attendance
+* Student Login Portal
+* Facial Recognition
+* Push Notifications
+* Advanced Analytics Dashboard
+
+---
+
+# Possible Enhancements
+
+* Student login with personal attendance dashboard
+* QR code generation and scanning
+* Monthly and branch-wise attendance analytics
+* Faculty management for multiple departments
+* Deployment using:
+
+  * **Frontend:** Vercel / Netlify
+  * **Backend:** Render / Railway
+  * **Database:** MongoDB Atlas
+
+---
+
+## Tech Stack
+
+**Frontend**
+
+* React (Vite)
+* Tailwind CSS
+
+**Backend**
+
+* Node.js
+* Express.js
+
+**Database**
+
+* MongoDB
+
+**Authentication**
+
+* JWT (JSON Web Token)
+
+---
+
+## Author
+
+**Indira Keerthana**
+
+* GitHub: **[@IndiraKeerthana](https://github.com/IndiraKeerthana)**
+* Passionate about Full-Stack Development, Backend Engineering, and building practical software solutions.
+
+If you found this project useful or have suggestions for improvements, feel free to connect or contribute!
+
