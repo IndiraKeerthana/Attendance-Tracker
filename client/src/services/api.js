@@ -15,6 +15,9 @@ api.interceptors.request.use((config) => {
 export const loginFaculty = (email, password) =>
   api.post("/faculty/login", { email, password });
 
+export const loginStudent = (rollNo, password) =>
+  api.post("/student/login", { rollNo, password });
+
 export const getStudents = (search = "") =>
   api.get(`/students${search ? `?search=${encodeURIComponent(search)}` : ""}`);
 
@@ -35,5 +38,12 @@ export const getAttendanceByDate = (date, subjectId = "") =>
 
 export const getStudentAttendance = (studentId) =>
   api.get(`/attendance/${studentId}`);
+
+export const getStudentPortal = () => api.get("/student/me");
+
+export const getStudentHistory = () => api.get("/student/history");
+
+export const getStudentTimetable = (day = "") =>
+  api.get(`/student/timetable${day ? `?day=${encodeURIComponent(day)}` : ""}`);
 
 export default api;

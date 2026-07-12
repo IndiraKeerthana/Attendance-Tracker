@@ -59,16 +59,16 @@ const seedData = (facultyPasswordHash) => ({
     },
   ],
   students: [
-    { _id: createId(), name: "Aarav Sharma", rollNo: "22CS001", branch: "CSE", year: 3 },
-    { _id: createId(), name: "Priya Reddy", rollNo: "22CS002", branch: "CSE", year: 3 },
-    { _id: createId(), name: "Rohan Gupta", rollNo: "22CS003", branch: "CSE", year: 3 },
-    { _id: createId(), name: "Sneha Iyer", rollNo: "22CS004", branch: "CSE", year: 3 },
-    { _id: createId(), name: "Karthik Rao", rollNo: "22CS005", branch: "CSE", year: 3 },
-    { _id: createId(), name: "Ananya Singh", rollNo: "22CS006", branch: "CSE", year: 3 },
-    { _id: createId(), name: "Vikram Nair", rollNo: "22CS007", branch: "CSE", year: 3 },
-    { _id: createId(), name: "Divya Menon", rollNo: "22CS008", branch: "CSE", year: 3 },
-    { _id: createId(), name: "Arjun Patel", rollNo: "22CS009", branch: "CSE", year: 3 },
-    { _id: createId(), name: "Meera Joshi", rollNo: "22CS010", branch: "CSE", year: 3 },
+    { _id: createId(), name: "Aarav Sharma", rollNo: "22CS001", password: "22CS001@student", branch: "CSE", year: 3 },
+    { _id: createId(), name: "Priya Reddy", rollNo: "22CS002", password: "22CS002@student", branch: "CSE", year: 3 },
+    { _id: createId(), name: "Rohan Gupta", rollNo: "22CS003", password: "22CS003@student", branch: "CSE", year: 3 },
+    { _id: createId(), name: "Sneha Iyer", rollNo: "22CS004", password: "22CS004@student", branch: "CSE", year: 3 },
+    { _id: createId(), name: "Karthik Rao", rollNo: "22CS005", password: "22CS005@student", branch: "CSE", year: 3 },
+    { _id: createId(), name: "Ananya Singh", rollNo: "22CS006", password: "22CS006@student", branch: "CSE", year: 3 },
+    { _id: createId(), name: "Vikram Nair", rollNo: "22CS007", password: "22CS007@student", branch: "CSE", year: 3 },
+    { _id: createId(), name: "Divya Menon", rollNo: "22CS008", password: "22CS008@student", branch: "CSE", year: 3 },
+    { _id: createId(), name: "Arjun Patel", rollNo: "22CS009", password: "22CS009@student", branch: "CSE", year: 3 },
+    { _id: createId(), name: "Meera Joshi", rollNo: "22CS010", password: "22CS010@student", branch: "CSE", year: 3 },
   ],
   subjects: [
     { _id: createId(), code: "CS301", name: "Data Structures", branch: "CSE", semester: 3, faculty: "John Faculty" },
@@ -95,6 +95,11 @@ const seedData = (facultyPasswordHash) => ({
 const resetWithSeed = (facultyPasswordHash) => saveData(seedData(facultyPasswordHash));
 
 const findFacultyByEmail = async (email) => loadData().faculty.find((faculty) => faculty.email === email) || null;
+
+const findStudentByRollNo = async (rollNo) =>
+  loadData().students.find((student) => student.rollNo === rollNo) || null;
+
+const findStudentById = async (studentId) => loadData().students.find((student) => student._id === studentId) || null;
 
 const listSubjects = async () => loadData().subjects;
 
@@ -131,7 +136,7 @@ const listStudents = async (search = "") => {
   return [...students].sort((a, b) => a.rollNo.localeCompare(b.rollNo));
 };
 
-const getStudentById = async (studentId) => loadData().students.find((student) => student._id === studentId) || null;
+const getStudentById = findStudentById;
 
 const populateAttendanceRecord = async (record) => {
   const student = await getStudentById(record.studentId);
@@ -159,7 +164,58 @@ const listAttendanceByDate = async (date, subjectId = "") => {
 };
 
 const listAttendanceByStudentId = async (studentId) =>
-  loadData().attendance.filter((record) => record.studentId === studentId).sort((a, b) => b.date.localeCompare(a.date));
+  Promise.all(
+    loadData()
+      .attendance
+      .filter((record) => record.studentId === studentId)
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .map(populateAttendanceRecord)
+  );
+
+const getStudentAttendanceSummary = async (studentId) => {
+  const records = await listAttendanceByStudentId(studentId);
+  const presentClasses = records.filter((record) => record.status === "Present").length;
+  const absentClasses = records.filter((record) => record.status === "Absent").length;
+  const totalClasses = records.length;
+  const percentage = totalClasses ? Number(((presentClasses / totalClasses) * 100).toFixed(1)) : 0;
+
+  const subjectSummaryMap = new Map();
+  records.forEach((record) => {
+    const subject = record.subjectId;
+    const key = subject?._id || record.subjectId;
+    if (!subjectSummaryMap.has(key)) {
+      subjectSummaryMap.set(key, {
+        subjectId: key,
+        code: subject?.code || "-",
+        name: subject?.name || "Unknown Subject",
+        total: 0,
+        present: 0,
+        absent: 0,
+      });
+    }
+
+    const summary = subjectSummaryMap.get(key);
+    summary.total += 1;
+    if (record.status === "Present") {
+      summary.present += 1;
+    } else {
+      summary.absent += 1;
+    }
+  });
+
+  const subjectSummary = [...subjectSummaryMap.values()].map((item) => ({
+    ...item,
+    percentage: item.total ? Number(((item.present / item.total) * 100).toFixed(1)) : 0,
+  }));
+
+  return {
+    totalClasses,
+    presentClasses,
+    absentClasses,
+    percentage,
+    subjectSummary,
+  };
+};
 
 const upsertAttendance = async ({ studentId, subjectId, date, status }) => {
   const data = loadData();
@@ -189,6 +245,8 @@ module.exports = {
   saveData,
   resetWithSeed,
   findFacultyByEmail,
+  findStudentByRollNo,
+  findStudentById,
   listSubjects,
   getSubjectById,
   getSubjectByCode,
@@ -198,4 +256,5 @@ module.exports = {
   listAttendanceByDate,
   listAttendanceByStudentId,
   upsertAttendance,
+  getStudentAttendanceSummary,
 };

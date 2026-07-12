@@ -11,6 +11,7 @@ const seed = async () => {
 
   console.log("Seed complete.");
   console.log("Faculty login -> email: faculty@college.edu | password: faculty123");
+  console.log("Student demo login -> rollNo: 22CS001 | password: 22CS001@student");
 };
 
 seed().catch((err) => {

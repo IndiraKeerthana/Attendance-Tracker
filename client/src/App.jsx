@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import TimetablePage from "./pages/TimetablePage";
+import StudentDashboard from "./pages/StudentDashboard";
 import StudentsList from "./pages/StudentsList";
 import AttendancePage from "./pages/AttendancePage";
 import ReportsPage from "./pages/ReportsPage";
@@ -19,15 +20,23 @@ export default function App() {
         <Route
           path="/dashboard"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["faculty"]}>
               <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/student-dashboard"
+          element={
+            <ProtectedRoute allowedRoles={["student"]}>
+              <StudentDashboard />
             </ProtectedRoute>
           }
         />
         <Route
           path="/timetable"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["faculty"]}>
               <TimetablePage />
             </ProtectedRoute>
           }
@@ -35,7 +44,7 @@ export default function App() {
         <Route
           path="/students"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["faculty"]}>
               <StudentsList />
             </ProtectedRoute>
           }
@@ -43,7 +52,7 @@ export default function App() {
         <Route
           path="/attendance"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["faculty"]}>
               <AttendancePage />
             </ProtectedRoute>
           }
@@ -51,7 +60,7 @@ export default function App() {
         <Route
           path="/reports"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["faculty"]}>
               <ReportsPage />
             </ProtectedRoute>
           }

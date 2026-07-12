@@ -8,6 +8,9 @@ const protect = (req, res, next) => {
   const token = authHeader.split(" ")[1];
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET || "change_this_secret_key");
+    if (decoded.role !== "faculty") {
+      return res.status(403).json({ message: "Faculty access only" });
+    }
     req.faculty = decoded;
     next();
   } catch (err) {

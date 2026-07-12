@@ -1,87 +1,97 @@
 {
   "faculty": [
     {
-      "_id": "a7cb0548-2827-438a-8b4c-cc55ecb9f366",
+      "_id": "06d53402-93c8-4c9b-a10b-f8b5aa6871be",
       "name": "John Faculty",
       "email": "faculty@college.edu",
-      "password": "$2a$10$uct7bV/EamzEwHIkik4RgeUsWIPHogZK9oP.0jH2cWRIMbpEjf/hq"
+      "password": "$2a$10$QSa6LqNl/.vOq9RNe/f/1.mYrTLO2QTZu8Vhf0Zzr70CwpBRVHla."
     }
   ],
   "students": [
     {
-      "_id": "390abfbc-ec39-4f00-8cfb-aab4beb8398a",
+      "_id": "913b1d3d-6c8e-4021-9f88-e01462338e7b",
       "name": "Aarav Sharma",
       "rollNo": "22CS001",
+      "password": "22CS001@student",
       "branch": "CSE",
       "year": 3
     },
     {
-      "_id": "90cfc152-e011-434f-8f29-d0994b71deae",
+      "_id": "aa014eea-c6dd-4ce2-a5c8-7a5c73b339b1",
       "name": "Priya Reddy",
       "rollNo": "22CS002",
+      "password": "22CS002@student",
       "branch": "CSE",
       "year": 3
     },
     {
-      "_id": "6d3171af-d002-4f5c-bc9d-3e0964954082",
+      "_id": "f97d7e4a-e457-4ec7-ad23-795a8a3fa1f2",
       "name": "Rohan Gupta",
       "rollNo": "22CS003",
+      "password": "22CS003@student",
       "branch": "CSE",
       "year": 3
     },
     {
-      "_id": "277f4b7a-3007-4b03-8eef-a1f40ff7f7c8",
+      "_id": "77b90cad-5568-4632-93c7-ad88acf1e081",
       "name": "Sneha Iyer",
       "rollNo": "22CS004",
+      "password": "22CS004@student",
       "branch": "CSE",
       "year": 3
     },
     {
-      "_id": "0ca2acf4-fd13-4b62-85d5-6e5513ccd931",
+      "_id": "f5543dfa-23f6-4201-ad70-1be72c0db913",
       "name": "Karthik Rao",
       "rollNo": "22CS005",
+      "password": "22CS005@student",
       "branch": "CSE",
       "year": 3
     },
     {
-      "_id": "bae387e6-31b0-4908-9d33-62d0f6842b69",
+      "_id": "7f8cb3cb-99db-4cf1-867d-8bd8fe879d36",
       "name": "Ananya Singh",
       "rollNo": "22CS006",
+      "password": "22CS006@student",
       "branch": "CSE",
       "year": 3
     },
     {
-      "_id": "de7fa1fb-a22b-446f-92a2-d254088555cb",
+      "_id": "0a27358f-8681-4993-a045-3b6d14f2413d",
       "name": "Vikram Nair",
       "rollNo": "22CS007",
+      "password": "22CS007@student",
       "branch": "CSE",
       "year": 3
     },
     {
-      "_id": "93c048eb-7dc9-405c-a329-7e4b6503356a",
+      "_id": "0e2c929d-3f12-437f-a653-e9ef0fdd16e6",
       "name": "Divya Menon",
       "rollNo": "22CS008",
+      "password": "22CS008@student",
       "branch": "CSE",
       "year": 3
     },
     {
-      "_id": "b2d46937-3bec-4ac9-977d-11ebbaa7a424",
+      "_id": "4c7b26c9-c29d-4b89-82da-8409593dddda",
       "name": "Arjun Patel",
       "rollNo": "22CS009",
+      "password": "22CS009@student",
       "branch": "CSE",
       "year": 3
     },
     {
-      "_id": "558dae7c-5e1e-4753-86e6-9e316a4a122f",
+      "_id": "137f5a6e-88f6-44fd-88ce-5d2a575f9192",
       "name": "Meera Joshi",
       "rollNo": "22CS010",
+      "password": "22CS010@student",
       "branch": "CSE",
       "year": 3
     }
   ],
   "subjects": [
     {
-      "_id": "6733199e-e760-4f65-a844-6188735045f9",
+      "_id": "fa580df8-b729-4a7e-a7a8-33b9a7f7fe31",
       "code": "CS301",
       "name": "Data Structures",
       "branch": "CSE",
@@ -89,7 +99,7 @@
       "faculty": "John Faculty"
     },
     {
-      "_id": "d25cf471-95c5-41b2-baca-dc0015c956ca",
+      "_id": "4c460889-b156-4413-a8fe-76bbf92d3aab",
       "code": "CS302",
       "name": "Object Oriented Programming",
       "branch": "CSE",
@@ -97,7 +107,7 @@
       "faculty": "John Faculty"
     },
     {
-      "_id": "7461ef51-35ef-4e60-afc9-56e2bf998d4a",
+      "_id": "19c022f2-d7a5-4576-8f38-04393b474611",
       "code": "CS303",
       "name": "Database Management Systems",
       "branch": "CSE",
@@ -105,7 +115,7 @@
       "faculty": "John Faculty"
     },
     {
-      "_id": "a8b27421-9dc5-4a42-bc02-41d123cf61a6",
+      "_id": "d63ce83f-1e94-491a-8a18-43105276a2c1",
       "code": "CS304",
       "name": "Computer Networks",
       "branch": "CSE",
@@ -113,7 +123,7 @@
       "faculty": "John Faculty"
     },
     {
-      "_id": "be126507-dde5-436e-b197-6e389d2562ba",
+      "_id": "cff25337-54fb-4095-b99d-42961d344f18",
       "code": "CS305",
       "name": "Operating Systems",
       "branch": "CSE",
@@ -123,75 +133,83 @@
   ],
   "timetable": [
     {
-      "_id": "dc63aaaf-8bbd-40a3-8329-dadd70eaf0fe",
+      "_id": "66a1d2ef-10ad-411c-9f1d-1b196d40f59e",
       "day": "Monday",
       "period": "09:00-10:00",
       "subjectCode": "CS301",
       "room": "Lab 1"
     },
     {
-      "_id": "03ffb193-28d9-4d0e-8f53-485021943573",
+      "_id": "b28c432a-2308-439b-9209-826887fb6dfe",
       "day": "Monday",
       "period": "10:00-11:00",
       "subjectCode": "CS302",
       "room": "Classroom 2"
     },
     {
-      "_id": "b228062d-3e3b-4edb-bb10-95e2d49a1480",
+      "_id": "3152ee0a-fc53-4609-82d0-4a8d9688cbb8",
       "day": "Tuesday",
       "period": "09:00-10:00",
       "subjectCode": "CS303",
       "room": "Lab 2"
     },
     {
-      "_id": "be605001-5423-4229-8e46-1d2a2157c716",
+      "_id": "2d310d25-fe6c-41ae-9029-0f95daf98619",
       "day": "Tuesday",
       "period": "10:00-11:00",
       "subjectCode": "CS304",
       "room": "Classroom 2"
     },
     {
-      "_id": "6e4e44e9-d650-4279-b32f-69522de6a00c",
+      "_id": "14f5d3ae-086d-4d08-b6e5-1633b037e087",
       "day": "Wednesday",
       "period": "09:00-10:00",
       "subjectCode": "CS305",
       "room": "Classroom 1"
     },
     {
-      "_id": "fe12b252-12d6-4807-bd29-d1384cf64572",
+      "_id": "ab14cbf5-30a3-4f3c-911a-0b928e0967c8",
       "day": "Wednesday",
       "period": "10:00-11:00",
       "subjectCode": "CS301",
       "room": "Lab 1"
     },
     {
-      "_id": "15d3152c-ba24-4ed9-930a-42e19337e435",
+      "_id": "950c24df-a12c-441f-80c0-fce14daf573a",
       "day": "Thursday",
       "period": "09:00-10:00",
       "subjectCode": "CS302",
       "room": "Classroom 2"
     },
     {
-      "_id": "420fcc79-6870-4f76-840c-42046b5256f1",
+      "_id": "ad967f55-462c-47cc-a50c-fa3e4fd2f31a",
       "day": "Thursday",
       "period": "10:00-11:00",
       "subjectCode": "CS303",
       "room": "Lab 2"
     },
     {
-      "_id": "660028ce-5284-4394-a852-9864a1c5691c",
+      "_id": "532a527f-5bdb-4f31-944c-84241e4b0d5c",
       "day": "Friday",
       "period": "09:00-10:00",
       "subjectCode": "CS304",
       "room": "Classroom 1"
     },
     {
-      "_id": "6dabd19a-68b2-4ae5-9dbf-3e6728187d06",
+      "_id": "a61ccc60-aad4-4e0d-8b23-b4d5dff85aee",
       "day": "Friday",
       "period": "10:00-11:00",
       "subjectCode": "CS305",
       "room": "Lab 1"
     }
   ],
-  "attendance": []
+  "attendance": [
+    {
+      "_id": "24d06cee-020b-458f-84ff-cdc410a3da09",
+      "studentId": "913b1d3d-6c8e-4021-9f88-e01462338e7b",
+      "subjectId": "fa580df8-b729-4a7e-a7a8-33b9a7f7fe31",
+      "date": "2026-07-13",
+      "status": "Present"
+    }
+  ]
 }
