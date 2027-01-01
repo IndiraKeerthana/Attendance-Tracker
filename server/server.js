@@ -1,4 +1,6 @@
 require("dotenv").config();
+const { getJwtSecret } = require("./config/security");
+getJwtSecret(); // Fail before starting an insecure server.
 const express = require("express");
 const cors = require("cors");
 const connectDB = require("./config/db");
@@ -25,4 +27,5 @@ app.use("/subjects", subjectRoutes);
 app.use("/attendance", attendanceRoutes);
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+const HOST = process.env.HOST || "127.0.0.1";
+app.listen(PORT, HOST, () => console.log(`Server running on ${HOST}:${PORT}`));
