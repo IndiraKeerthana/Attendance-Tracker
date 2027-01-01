@@ -4,8 +4,8 @@ import { loginFaculty, loginStudent } from "../services/api";
 
 export default function Login() {
   const [mode, setMode] = useState("faculty");
-  const [email, setEmail] = useState("faculty@college.edu");
-  const [rollNo, setRollNo] = useState("22CS001");
+  const [email, setEmail] = useState("");
+  const [rollNo, setRollNo] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -117,9 +117,7 @@ export default function Login() {
         </button>
 
         <p className="text-xs text-gray-500 mt-4 text-center">
-          {mode === "faculty"
-            ? "Demo: faculty@college.edu / faculty123"
-            : "Demo: 22CS001 / 22CS001@student"}
+          Use only your local demo account credentials.
         </p>
       </form>
     </div>

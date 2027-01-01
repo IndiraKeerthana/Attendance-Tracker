@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const { getJwtSecret } = require("../config/security");
 
 const protectStudent = (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -9,7 +10,7 @@ const protectStudent = (req, res, next) => {
   const token = authHeader.split(" ")[1];
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || "change_this_secret_key");
+    const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ["HS256"] });
     if (decoded.role !== "student") {
       return res.status(403).json({ message: "Student access only" });
     }

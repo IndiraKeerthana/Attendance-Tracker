@@ -1,3 +1,4 @@
+const { publicAttendance } = require("./publicRecords");
 const { findStudentById, getStudentAttendanceSummary, listTimetable } = require("../config/store");
 
 exports.getStudentPortal = async (req, res) => {
@@ -24,7 +25,7 @@ exports.getStudentPortal = async (req, res) => {
       timetable,
     });
   } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
+    res.status(500).json({ message: "Server error" });
   }
 };
 
@@ -45,10 +46,10 @@ exports.getStudentHistory = async (req, res) => {
         year: student.year,
       },
       summary,
-      records: await require("../config/store").listAttendanceByStudentId(student._id),
+      records: (await require("../config/store").listAttendanceByStudentId(student._id)).map(publicAttendance),
     });
   } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
+    res.status(500).json({ message: "Server error" });
   }
 };
 
@@ -58,6 +59,6 @@ exports.getStudentTimetable = async (req, res) => {
     const timetable = await listTimetable(day);
     res.json({ day, timetable });
   } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
+    res.status(500).json({ message: "Server error" });
   }
 };
